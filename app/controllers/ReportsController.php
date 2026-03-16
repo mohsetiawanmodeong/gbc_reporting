@@ -3309,6 +3309,12 @@ if ($search !== '') {
 
     public function export_onboard()
     {
+        // Mulai output buffering supaya warning/notice tidak mengganggu pengiriman header download
+        if (!ob_start()) {
+            ob_clean();
+            ob_start();
+        }
+
         try {
                 $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME, DB_USER, DB_PASS);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -3692,7 +3698,7 @@ if ($search !== '') {
 
             // Header untuk download
             header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-            header('Content-Disposition: attachment; filename="Daily Activity Report Technology GBC Oonboard Crew ' . $_SESSION['crew'] . ' On '.tgl_skrg_dt()->format('M d, Y').'.xlsx"');
+            header('Content-Disposition: attachment; filename="Daily Activity Report Technology GBC Onboard Crew ' . $_SESSION['crew'] . ' On '.tgl_skrg_dt()->format('M d, Y').'.xlsx"');
 
             header('Cache-Control: max-age=0');
 
@@ -4313,7 +4319,7 @@ if ($search !== '') {
 
                 $sheet->setCellValue('B'.$row5, $dt->format('Y-m-d'));
 
-                $sheet->setCellValue('C'.$row5, html_entity_decode($noo));
+                $sheet->setCellValue('C'.$row5, html_entity_decode($no));
                 $sheet->setCellValue('D'.$row5, html_entity_decode($item['location']));
 
                 $sheet->setCellValue('E'.$row5, '-');
@@ -4328,7 +4334,7 @@ if ($search !== '') {
                 $firstWord = $parts[0] ?? ''; // kata depan
                 $sheet->setCellValue('I'.$row5, $firstWord);
                 $sheet->setCellValue('J'.$row5, html_entity_decode($item['task_description']));
-                $noo++;
+                $no++;
                 $row5++;
             }
 
