@@ -1,0 +1,22 @@
+
+<?php
+function tgl_skrg_dt(string $timezone = 'Asia/Jakarta'): DateTime {
+    $tz   = new DateTimeZone($timezone);
+    $now  = new DateTime('now', $tz);
+
+    // Clone untuk amankan objek asli saat diubah
+    $result = clone $now;
+
+    if ((int)$now->format('H') < 6) {
+        // Kurangi 1 hari jika masih dini hari
+        $result->modify('-1 day');
+    }
+
+    return $result; // Bisa diformat belakangan
+}
+
+// Contoh penggunaan:
+$dt = tgl_skrg_dt();
+echo tgl_skrg_dt()->format('Y-m-d');        // format bebas
+echo "\n";
+echo $dt->format('d/m/Y H:i');    // format lain
