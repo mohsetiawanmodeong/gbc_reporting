@@ -3309,6 +3309,17 @@ if ($search !== '') {
 
     public function export_onboard()
     {
+        // Pastikan output sebelumnya tidak mengganggu proses export
+        if (ob_get_length()) {
+            ob_end_clean();
+        }
+        ob_start();
+
+        // Sembunyikan warning/notice agar tidak ikut tercetak ke output Excel
+        ini_set('display_errors', 0);
+        ini_set('display_startup_errors', 0);
+        error_reporting(0);
+
         try {
                 $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME, DB_USER, DB_PASS);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -3413,7 +3424,10 @@ if ($search !== '') {
             
             $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            $crewreport = end($data)['crew']; 
+            // Hindari warning ketika data kosong agar header tetap bisa dikirim
+            $lastRowData = !empty($data) ? end($data) : null;
+            $crewreport = is_array($lastRowData) ? ($lastRowData['crew'] ?? '') : '';
+            reset($data);
 
             // Load template
             $templatePath = __DIR__ . '/../storage/excel/daily.xlsx'; 
@@ -4310,7 +4324,7 @@ if ($search !== '') {
 
                 $sheet->setCellValue('B'.$row5, $dt->format('Y-m-d'));
 
-                $sheet->setCellValue('C'.$row5, html_entity_decode($noo));
+                $sheet->setCellValue('C'.$row5, html_entity_decode($no));
                 $sheet->setCellValue('D'.$row5, html_entity_decode($item['location']));
 
                 $sheet->setCellValue('E'.$row5, '-');
@@ -4325,7 +4339,7 @@ if ($search !== '') {
                 $firstWord = $parts[0] ?? ''; // kata depan
                 $sheet->setCellValue('I'.$row5, $firstWord);
                 $sheet->setCellValue('J'.$row5, html_entity_decode($item['task_description']));
-                $noo++;
+                $no++;
                 $row5++;
             }
 
