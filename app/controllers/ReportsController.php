@@ -3309,12 +3309,6 @@ if ($search !== '') {
 
     public function export_onboard()
     {
-        // Mulai output buffering supaya warning/notice tidak mengganggu pengiriman header download
-        if (!ob_start()) {
-            ob_clean();
-            ob_start();
-        }
-
         try {
                 $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME, DB_USER, DB_PASS);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -3419,10 +3413,7 @@ if ($search !== '') {
             
             $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Hindari warning ketika hasil query kosong (warning bisa membuat header download gagal terkirim)
-            $lastRowData = !empty($data) ? end($data) : null;
-            $crewreport = is_array($lastRowData) ? ($lastRowData['crew'] ?? '') : '';
-            reset($data);
+            $crewreport = end($data)['crew']; 
 
             // Load template
             $templatePath = __DIR__ . '/../storage/excel/daily.xlsx'; 
@@ -4319,7 +4310,7 @@ if ($search !== '') {
 
                 $sheet->setCellValue('B'.$row5, $dt->format('Y-m-d'));
 
-                $sheet->setCellValue('C'.$row5, html_entity_decode($no));
+                $sheet->setCellValue('C'.$row5, html_entity_decode($noo));
                 $sheet->setCellValue('D'.$row5, html_entity_decode($item['location']));
 
                 $sheet->setCellValue('E'.$row5, '-');
@@ -4334,7 +4325,7 @@ if ($search !== '') {
                 $firstWord = $parts[0] ?? ''; // kata depan
                 $sheet->setCellValue('I'.$row5, $firstWord);
                 $sheet->setCellValue('J'.$row5, html_entity_decode($item['task_description']));
-                $no++;
+                $noo++;
                 $row5++;
             }
 
@@ -4617,10 +4608,7 @@ if ($search !== '') {
             
             $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Hindari warning ketika hasil query kosong (warning bisa membuat header download gagal terkirim)
-            $lastRowData = !empty($data) ? end($data) : null;
-            $crewreport = is_array($lastRowData) ? ($lastRowData['crew'] ?? '') : '';
-            reset($data);
+            $crewreport = end($data)['crew']; 
 
             // Load template
             $templatePath = __DIR__ . '/../storage/excel/daily.xlsx'; 
